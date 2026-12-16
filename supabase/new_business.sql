@@ -17,7 +17,7 @@
 
 with b as (
   insert into public.businesses (slug, name, phone_whatsapp, email, phone_display, address, hours,
-                                 seller_name, seller_address, lang_default)
+                                 seller_name, seller_address, lang_default, round_eur)
   values (
     'imone',                          -- <<< ЗАМЕНИТЬ >>> адрес страницы: a-z, 0-9, «-» (напр. 'kopu-nuoma')
     'Įmonės pavadinimas',             -- <<< ЗАМЕНИТЬ >>> название компании
@@ -28,7 +28,8 @@ with b as (
     'I–V 8:00–18:00',                 -- <<< ЗАМЕНИТЬ >>> время работы (или null)
     'UAB Įmonė',                      -- <<< ЗАМЕНИТЬ >>> продавец: название компании или имя, фамилия
     'Gatvė 1, Miestas',               -- <<< ЗАМЕНИТЬ >>> адрес продавца
-    'lt')                             -- язык страницы по умолчанию: 'lt' или 'ru'
+    'lt',                             -- язык страницы по умолчанию: 'lt' или 'ru'
+    false)                            -- true = сумма позиции округляется до целого евро (можно поменять в кабинете)
   returning id
 )
 insert into public.business_members (business_id, user_id)

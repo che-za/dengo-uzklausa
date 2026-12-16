@@ -1,5 +1,7 @@
 User-agent: *
 Disallow: /demos/
 Disallow: /kabinetas/
+Disallow: /pavyzdys/
 Disallow: /dengo-uzklausa/demos/
 Disallow: /dengo-uzklausa/kabinetas/
+Disallow: /dengo-uzklausa/pavyzdys/

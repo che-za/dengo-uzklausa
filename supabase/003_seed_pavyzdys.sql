@@ -5,8 +5,8 @@
 with b as (
   insert into public.businesses (slug, name, active, phone_whatsapp, email, phone_display, address, hours,
                                  seller_name, seller_address, lang_default, hero)
-  values ('pavyzdys', 'Pavyzdinė priekabų nuoma', true, '37064937311', 'dominik.knude+uzklausa@gmail.com',
-          '+370 649 37311', 'Pavyzdžio g. 1, Klaipėda', 'I–VII 8:00–20:00',
+  values ('pavyzdys', 'Pavyzdinė priekabų nuoma', true, null, 'dominik.knude+uzklausa@gmail.com',
+          null, 'Pavyzdžio g. 1, Klaipėda', 'I–VII 8:00–20:00',
           'Pavyzdinis pardavėjas', 'Pavyzdžio g. 1, Klaipėda', 'lt',
           jsonb_build_object(
             'lt', 'Priekabų nuoma Klaipėdoje',

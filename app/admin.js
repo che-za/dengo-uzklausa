@@ -41,6 +41,7 @@ const T = {
     sSellerName: 'Pardavėjas (įmonė ar vardas, pavardė)', sSellerAddr: 'Pardavėjo adresas',
     sHero: 'Viršutinis tekstas (baneris)', sHeroLt: 'Antraštė (LT)', sHeroRu: 'Antraštė (RU)', sSubLt: 'Paantraštė (LT)', sSubRu: 'Paantraštė (RU)',
     sLang: 'Puslapio kalba pagal nutylėjimą',
+    sRound: 'Apvalinti sumą iki euro', sRoundH: 'Pvz., 7 paros × 12,86 € = 90 €, o ne 90,02 €. Papildomos paslaugos ir pristatymas neapvalinami.',
     saved: 'Išsaugota', saveErr: 'Nepavyko išsaugoti. Įkelti tikri duomenys.', badVal: 'Netinkama reikšmė.',
     badPrice: 'Įveskite kainą, pvz. 17 arba 17,50', badFormat: 'Netinkamas formatas.', session: 'Sesija baigėsi — prisijunkite iš naujo.',
     uploadErr: 'Nepavyko įkelti nuotraukos.', tooMany: 'Daugiausia 5 nuotraukos.', required: 'Privalomas laukas.',
@@ -77,6 +78,7 @@ const T = {
     sSellerName: 'Продавец (компания или имя, фамилия)', sSellerAddr: 'Адрес продавца',
     sHero: 'Верхний текст (баннер)', sHeroLt: 'Заголовок (LT)', sHeroRu: 'Заголовок (RU)', sSubLt: 'Подзаголовок (LT)', sSubRu: 'Подзаголовок (RU)',
     sLang: 'Язык страницы по умолчанию',
+    sRound: 'Округлять сумму до евро', sRoundH: 'Например, 7 суток × 12,86 € = 90 €, а не 90,02 €. Доп. услуги и доставка не округляются.',
     saved: 'Сохранено', saveErr: 'Не удалось сохранить. Загружены актуальные данные.', badVal: 'Недопустимое значение.',
     badPrice: 'Введите цену, напр. 17 или 17,50', badFormat: 'Неверный формат.', session: 'Сессия истекла — войдите снова.',
     uploadErr: 'Не удалось загрузить фото.', tooMany: 'Максимум 5 фото.', required: 'Обязательное поле.',
@@ -582,9 +584,12 @@ function settingsPanel() {
   const t = (field, max, attrs) => text(B[field], S(field), Object.assign({ maxlength: String(max) }, attrs || {}));
   const langSel = h('select', null, [['lt', 'Lietuvių'], ['ru', 'Русский']].map(([v, n]) => { const o = h('option', { value: v, text: n }); if (B.lang_default === v) o.selected = true; return o; }));
   langSel.addEventListener('change', () => save('businesses', B.id, { lang_default: langSel.value }));
+  const rnd = h('input', { type: 'checkbox', checked: B.round_eur === true, id: 'round-eur' });
+  rnd.addEventListener('change', () => save('businesses', B.id, { round_eur: rnd.checked }, () => { B.round_eur = rnd.checked; }));
   const hv = B.hero || {};
   return h('div', { class: 'stack' },
-    h('section', null, h('h2', { text: L().sBiz }), fld(L().sName, t('name', 100)), fld(L().sLang, langSel)),
+    h('section', null, h('h2', { text: L().sBiz }), fld(L().sName, t('name', 100)), fld(L().sLang, langSel),
+      h('label', { class: 'check', for: rnd.id }, rnd, h('span', { text: L().sRound })), h('p', { class: 'fld-h', text: L().sRoundH })),
     h('section', null, h('h2', { text: L().sChannels }),
       fld(L().sWa, t('phone_whatsapp', 15, { inputmode: 'numeric' }), L().sWaH),
       fld(L().sMs, t('messenger_page', 80), L().sMsH),

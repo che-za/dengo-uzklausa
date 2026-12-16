@@ -112,5 +112,34 @@ eq('xss text kept', mx.includes('• <b>test</b> & "x" — 1 para'), true);
 eq('photo path ok', C.PHOTO_RE.test('uzklausa-photos/0f3c3a37-1111-2222-3333-444455556666/abc_1.jpg'), true);
 eq('photo path bad', ['https://evil.lt/x.jpg', 'uzklausa-photos/../x.jpg', 'uzklausa-photos/0f3c3a37-1111-2222-3333-444455556666/a.svg'].some(p => C.PHOTO_RE.test(p)), false);
 
+// 6) round_eur: демо MMA (demo/mma-priekabos.json), цены в центах как после make-demo
+import fs from 'node:fs';
+const mmaRaw = JSON.parse(fs.readFileSync(new URL('../demo/mma-priekabos.json', import.meta.url), 'utf8'));
+const mmaItems = mmaRaw.items.map((it, i) => Object.assign({}, it, { id: 'm' + i, tiers: it.tiers.map(t => ({ from: t.from, price_cents: Math.round(t.price_eur * 100) })) }));
+const mma = C.normalize({ business: mmaRaw.business, items: mmaItems,
+  extras: [{ id: 'e1', name_lt: 'Diržai', price_cents: 333, per: 'order' }, { id: 'e2', name_lt: 'Tentas', price_cents: 117, per: 'unit' }],
+  delivery: [{ id: 'dl', name_lt: 'Pristatymas', price_cents: 1255 }] });
+const mmaNo = C.normalize({ business: Object.assign({}, mmaRaw.business, { round_eur: false }), items: mmaItems });
+eq('round_eur flag', mma.business.round_eur, true);
+const t = (d, id, n) => C.calc(d, cartFor(id, n)).total;
+eq('mma open 1d', t(mma, 'm0', 1), 1500);
+eq('mma open 7d', t(mma, 'm0', 7), 9000);
+eq('mma open 30d', t(mma, 'm0', 30), 21000);
+eq('mma open 10d', t(mma, 'm0', 10), 12900);
+eq('mma tent 7d', t(mma, 'm1', 7), 10000);
+eq('mma tent 30d', t(mma, 'm1', 30), 25000);
+eq('no round 7d', t(mmaNo, 'm0', 7), 9002);
+eq('no round 10d', t(mmaNo, 'm0', 10), 12860);
+eq('pavyzdys not rounded', data.business.round_eur, false);
+// доп. опции и доставка не округляются: 90 + 3,33 + 7×1,17 + 12,55
+eq('extras not rounded', C.calc(mma, cartFor('m0', 7, { extras: ['e1', 'e2'], delivery: 'dl' })).total, 9000 + 333 + 7 * 117 + 1255);
+// сообщение показывает те же суммы
+for (const lg of ['lt', 'ru']) {
+  const cart = cartFor('m0', 7), r = C.calc(mma, cart), m = C.buildMessage(mma, cart, lg, r);
+  eq('msg sum ' + lg, m.includes('90,00 €') && !m.includes('90,02'), true);
+}
+// цена на карточке — первая ступень
+eq('basePrice', [C.basePrice(mma.items[0]), C.basePrice(mma.items[1]), C.basePrice(data.items[0])], [1500, 2500, 2000]);
+
 console.log(`\n${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

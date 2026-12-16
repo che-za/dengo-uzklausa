@@ -15,7 +15,7 @@ const T = {
     loadErr: 'Nepavyko įkelti katalogo. Patikrinkite interneto ryšį.',
     notFound: 'Puslapis nerastas arba dar neįjungtas.',
     empty: 'Katalogas kol kas tuščias.', catalog: 'Katalogas',
-    from: 'nuo', free: 'Laisva', busy: 'Užimta',
+    from: 'nuo', cheaper: 'Ilgiau — pigiau', free: 'Laisva', busy: 'Užimta',
     add: 'Pridėti į užklausą', askOther: 'Paklausti dėl kitų datų', inCart: 'Užklausoje',
     details: 'Plačiau', specs: 'Charakteristikos', prices: 'Kainos', deposit: 'Užstatas',
     close: 'Uždaryti', photo: 'Nuotrauka',
@@ -52,7 +52,7 @@ const T = {
     loadErr: 'Не удалось загрузить каталог. Проверьте интернет.',
     notFound: 'Страница не найдена или ещё не включена.',
     empty: 'Каталог пока пуст.', catalog: 'Каталог',
-    from: 'от', free: 'Свободно', busy: 'Занято',
+    from: 'от', cheaper: 'Дольше — дешевле', free: 'Свободно', busy: 'Занято',
     add: 'Добавить в заявку', askOther: 'Спросить о других датах', inCart: 'В заявке',
     details: 'Подробнее', specs: 'Характеристики', prices: 'Цены', deposit: 'Залог',
     close: 'Закрыть', photo: 'Фото',
@@ -144,7 +144,13 @@ function tierFor(item, q) {
   for (const t of sortedTiers(item)) if (t.from <= q) best = t;
   return best || sortedTiers(item)[0];
 }
-function minPrice(item) { return Math.min.apply(null, sortedTiers(item).map(t => t.price_cents)); }
+/* цена за 1 единицу (ступень from = 1) — её показываем на карточке */
+function basePrice(item) { return tierFor(item, 1).price_cents; }
+/* сумма позиции: цена ступени × количество; при round_eur — до целого евро */
+function lineTotal(priceCents, q, roundEur) {
+  const c = priceCents * q;
+  return roundEur ? Math.round(c / 100) * 100 : c;
+}
 
 /* количество по строке заявки: для 'day' — число суток между датами (минимум 1) */
 function lineQty(item, line) {
@@ -160,12 +166,13 @@ function lineQty(item, line) {
 
 function calc(data, cart) {
   const byId = new Map(data.items.map(i => [i.id, i]));
+  const roundEur = !!(data.business && data.business.round_eur === true);
   const lines = [];
   for (const ln of cart.lines) {
     const item = byId.get(ln.id); if (!item) continue;
     const { q, err } = lineQty(item, ln);
     const tier = tierFor(item, q);
-    lines.push({ item, q, err, from: ln.from, to: ln.to, unitPrice: tier.price_cents, total: tier.price_cents * q });
+    lines.push({ item, q, err, from: ln.from, to: ln.to, unitPrice: tier.price_cents, total: lineTotal(tier.price_cents, q, roundEur) });
   }
   const maxQ = lines.reduce((m, l) => Math.max(m, l.q), lines.length ? 1 : 0);
   const extras = [];
@@ -359,7 +366,7 @@ function normalize(raw, demo) {
     price_cents: Math.round(+x.price_cents || 0), per: x.per === 'unit' ? 'unit' : 'order' }));
   const delivery = (raw.delivery || []).map((x, i) => ({ id: String(x.id || 'd' + i), name_lt: x.name_lt || '', name_ru: x.name_ru || '',
     price_cents: Math.round(+x.price_cents || 0) }));
-  return { business: Object.assign({ hero: {} }, b, { hero: b.hero && typeof b.hero === 'object' ? b.hero : {} }), items, extras, delivery };
+  return { business: Object.assign({ hero: {} }, b, { hero: b.hero && typeof b.hero === 'object' ? b.hero : {}, round_eur: b.round_eur === true }), items, extras, delivery };
 }
 
 /* ---------------------------------------------------------------------
@@ -371,7 +378,7 @@ async function loadLive(slug, cfg) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   };
-  const bs = await get('businesses?select=id,slug,name,phone_whatsapp,messenger_page,instagram,email,phone_display,address,hours,seller_name,seller_address,lang_default,hero&slug=eq.' + encodeURIComponent(slug) + '&limit=1');
+  const bs = await get('businesses?select=id,slug,name,phone_whatsapp,messenger_page,instagram,email,phone_display,address,hours,seller_name,seller_address,lang_default,hero,round_eur&slug=eq.' + encodeURIComponent(slug) + '&limit=1');
   if (!bs.length) return null;
   const q = 'business_id=eq.' + bs[0].id;
   const [items, extras, delivery] = await Promise.all([
@@ -507,7 +514,9 @@ function startStore(mount) {
         h('h3', { class: 'card-title' }, h('button', { type: 'button', class: 'link', onclick: () => openItem(item.id), text: nm(item, lang) })),
         specs.length ? h('ul', { class: 'mini-specs' }, specs.map(s => h('li', null, h('span', { text: (lang === 'ru' && s.k_ru ? s.k_ru : s.k_lt) + ' ' }), h('b', { text: s.v })))) : null,
         h('div', { class: 'card-row' },
-          h('span', { class: 'price' }, L().from + ' ', h('b', { text: moneyShort(minPrice(item)).replace(' €', '') }), ' ' + unitPer(item.unit)),
+          h('div', { class: 'price-box' },
+            h('span', { class: 'price' }, h('b', { text: moneyShort(basePrice(item)).replace(' €', '') }), ' ' + unitPer(item.unit)),
+            sortedTiers(item).length > 1 ? h('span', { class: 'cheaper', text: L().cheaper }) : null),
           badge(item)),
         !item.available && item.available_note ? h('p', { class: 'note', text: item.available_note }) : null,
         addButton(item)));
@@ -532,7 +541,11 @@ function startStore(mount) {
       if (next && next.from - 1 > x.from) label = x.from + '–' + (next.from - 1) + ' ' + unitWord(next.from - 1, u, lang);
       else if (next) label = qtyText(x.from, u, lang);
       else label = (t.length === 1 ? '' : x.from + '+ ') + (t.length === 1 ? unitWord(1, u, lang) : unitWord(x.from, u, lang));
-      return h('tr', null, h('th', { scope: 'row', text: label }), h('td', { text: moneyShort(x.price_cents) + ' / ' + PER[lang][u] }));
+      // для ступеней с from > 1 — итог ровно за from единиц (с учётом округления компании)
+      const sum = x.from > 1 ? h('span', { class: 'tier-sum', text: qtyText(x.from, u, lang) + ' — ' +
+        moneyShort(lineTotal(x.price_cents, x.from, data.business.round_eur)) }) : null;
+      return h('tr', null, h('th', { scope: 'row', text: label }),
+        h('td', null, h('span', { text: moneyShort(x.price_cents) + ' / ' + PER[lang][u] }), sum));
     });
   }
   function renderItem(id) {
@@ -803,7 +816,7 @@ function startStore(mount) {
    Экспорт для кабинета, демо-генератора и тестов
    --------------------------------------------------------------------- */
 const Core = { T, UNIT, PER, money, moneyShort, pluralIdx, qtyText, unitWord, daysBetween, addDays, isoLocal,
-  sortedTiers, tierFor, minPrice, lineQty, calc, buildMessage, channels, smsNumber, normalize,
+  sortedTiers, tierFor, basePrice, lineTotal, lineQty, calc, buildMessage, channels, smsNumber, normalize,
   PHOTO_RE, photoURL, artFor, ICON, h, store, RX };
 root.DengoCore = Core;
 if (typeof module === 'object' && module.exports) module.exports = Core;

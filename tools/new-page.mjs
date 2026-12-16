@@ -17,7 +17,8 @@ if (fs.existsSync(dir)) { console.error('Ошибка: папка ' + slug + '/ 
 let html = fs.readFileSync(path.join(ROOT, 'pavyzdys', 'index.html'), 'utf8');
 html = html.replace('data-business="pavyzdys"', `data-business="${slug}"`)
   .replace(/<title>[^<]*<\/title>/, '<title>Užklausa</title>')
-  .replace(/<meta name="description"[^>]*>\n?/, '');
+  .replace(/<meta name="description"[^>]*>\n?/, '')
+  .replace(/<meta name="robots"[^>]*>\n?/, '');   // у тестовой компании noindex, у настоящей — нет
 fs.mkdirSync(dir);
 fs.writeFileSync(path.join(dir, 'index.html'), html);
 console.log('Готово: ' + slug + '/index.html');

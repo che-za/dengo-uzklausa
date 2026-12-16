@@ -50,8 +50,10 @@ const business = {
   slug, name: str(b.name, 100, 'business.name', true),
   hours: str(b.hours, 200, 'business.hours'), address: str(b.address, 300, 'business.address'),
   seller_name: str(b.seller_name, 200, 'business.seller_name'), seller_address: str(b.seller_address, 300, 'business.seller_address'),
-  lang_default: b.lang_default === 'ru' ? 'ru' : 'lt', hero
+  lang_default: b.lang_default === 'ru' ? 'ru' : 'lt', hero,
+  round_eur: b.round_eur === true
 };
+if (b.round_eur !== undefined && typeof b.round_eur !== 'boolean') die('business.round_eur — true или false (без кавычек)');
 if (!Array.isArray(raw.items) || !raw.items.length) die('нужен хотя бы один элемент в "items"');
 if (raw.items.length > 60) die('слишком много позиций (максимум 60)');
 const items = raw.items.map((it, i) => {
