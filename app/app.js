@@ -810,9 +810,34 @@ function startStore(mount) {
       document.documentElement.lang = lang;
       cart = loadCart();
       renderAll();
+      lastLoad = Date.now();
     } catch (e) {
       showError('loadErr', true);
     }
+  }
+
+  /* Живая витрина: когда страница снова становится видимой (вернулись на вкладку,
+     разблокировали телефон), тихо подгружаем свежие цены и занятость.
+     Заявка (корзина) сохраняется; при ошибке сети остаётся то, что было. */
+  let lastLoad = 0, refreshing = false;
+  async function refresh() {
+    if (DEMO || !data || refreshing || Date.now() - lastLoad < 3000) return;
+    refreshing = true;
+    try {
+      const raw = await loadLive(slug, cfg);
+      if (!raw) return;
+      data = normalize(raw, DEMO);
+      cart = loadCart();
+      const cartOpen = $.cartDlg.open, itemOpen = $.itemDlg.open ? $.itemDlg.dataset.id : null;
+      renderAll();
+      if (cartOpen) renderCart();
+      if (itemOpen) { if (data.items.some(i => i.id === itemOpen)) renderItem(itemOpen); else $.itemDlg.close(); }
+      lastLoad = Date.now();
+    } catch (e) { /* без сети — оставляем показанное */ } finally { refreshing = false; }
+  }
+  if (!DEMO) {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
   }
 
   try { const g = navigator.language || ''; if (/^ru\b/i.test(g)) lang = 'ru'; } catch (e) { /* ничего */ }
