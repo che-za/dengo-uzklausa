@@ -1,96 +1,105 @@
 {
   "business": {
     "slug": "priekabos-klaipeda",
-    "name": "Priekabų nuoma Klaipėdoje",
-    "hours": "24/7",
-    "address": "Klaipėda",
+    "name": "MB Tolema",
+    "hours": "24/7 — laiką suderiname iš anksto",
+    "address": "Pasienio g. 15, Aisėnų k., Klaipėdos r.",
     "seller_name": "MB Tolema",
+    "seller_address": "Pasienio g. 15, Aisėnų k., Klaipėdos r.",
     "lang_default": "lt",
     "round_eur": true,
-    "accent": "#15803D",
+    "accent": "#C2410C",
     "hero": {
-      "lt": "Priekabų nuoma Klaipėdoje 24/7",
-      "ru": "Аренда прицепов в Клайпеде 24/7",
+      "lt": "Priekabų nuoma Klaipėdoje",
+      "ru": "Аренда прицепов в Клайпеде",
       "sub_lt": "Pasirinkite priekabą ir datas — kainą matysite iš karto, o užklausą atsiųsite viena žinute.",
       "sub_ru": "Выберите прицеп и даты — цену увидите сразу, а заявку отправите одним сообщением."
     }
   },
   "items": [
     {
-      "name_lt": "Atvira priekaba Niewiadow 750 kg",
-      "name_ru": "Открытый прицеп Niewiadow 750 кг",
-      "desc_lt": "Bortai nuimami iš visų pusių, tinka europaletėms. Savaitė — 90 €, mėnuo — 210 €.",
-      "desc_ru": "Борта снимаются со всех сторон, подходит для европаллет. Неделя — 90 €, месяц — 210 €.",
+      "name_lt": "Bortinė priekaba FARO Magicus 3315",
+      "name_ru": "Бортовой прицеп FARO Magicus 3315",
+      "desc_lt": "Savaitė — 90 €, mėnuo — 210 €.",
+      "desc_ru": "Неделя — 90 €, месяц — 210 €.",
       "specs": [
-        {
-          "k_lt": "Kėbulas",
-          "k_ru": "Кузов",
-          "v": "3,30 × 1,50 m"
-        },
-        {
-          "k_lt": "Bortų aukštis",
-          "k_ru": "Высота бортов",
-          "v": "35 cm"
-        },
-        {
-          "k_lt": "Bendra masė",
-          "k_ru": "Полная масса",
-          "v": "750 kg"
-        },
-        {
-          "k_lt": "Kategorija",
-          "k_ru": "Категория",
-          "v": "B"
-        },
-        {
-          "k_lt": "Metai",
-          "k_ru": "Год",
-          "v": "2023"
-        }
+        { "k_lt": "Kėbulas", "k_ru": "Кузов", "v": "3,30 × 1,50 × 0,35 m" },
+        { "k_lt": "Bendra masė", "k_ru": "Полная масса", "v": "750 kg" },
+        { "k_lt": "Pakaba", "k_ru": "Подвеска", "v": "torsioninė" },
+        { "k_lt": "Kategorija", "k_ru": "Категория", "v": "B" }
       ],
       "unit": "day",
       "tiers": [
-        {
-          "from": 1,
-          "price_eur": 16
-        },
-        {
-          "from": 7,
-          "price_eur": 12.86
-        },
-        {
-          "from": 30,
-          "price_eur": 7
-        }
+        { "from": 1, "price_eur": 16 },
+        { "from": 7, "price_eur": 12.86 },
+        { "from": 30, "price_eur": 7 }
       ],
       "available": true
     },
     {
-      "name_lt": "Priekaba su tentu",
+      "name_lt": "Tentinė priekaba",
       "name_ru": "Прицеп с тентом",
-      "desc_lt": "Krovinys apsaugotas nuo lietaus. Savaitė — 100 €, mėnuo — 250 €.",
-      "desc_ru": "Груз защищён от дождя. Неделя — 100 €, месяц — 250 €.",
+      "desc_lt": "Krovinys apsaugotas nuo lietaus ir dulkių. Savaitė — 100 €, mėnuo — 250 €.",
+      "desc_ru": "Груз защищён от дождя и пыли. Неделя — 100 €, месяц — 250 €.",
       "specs": [
-        {
-          "k_lt": "Kategorija",
-          "k_ru": "Категория",
-          "v": "B"
-        }
+        { "k_lt": "Kėbulas", "k_ru": "Кузов", "v": "3,30 × 1,50 m" },
+        { "k_lt": "Kategorija", "k_ru": "Категория", "v": "B" }
       ],
       "unit": "day",
       "tiers": [
-        {
-          "from": 1,
-          "price_eur": 20
-        },
-        {
-          "from": 7,
-          "price_eur": 14.29
-        },
-        {
-          "from": 30,
-          "price_eur": 8.33
-        }
+        { "from": 1, "price_eur": 20 },
+        { "from": 7, "price_eur": 14.29 },
+        { "from": 30, "price_eur": 8.33 }
+      ],
+      "available": true
+    },
+    {
+      "name_lt": "Bortinė priekaba RESPO 3,5 m",
+      "name_ru": "Бортовой прицеп RESPO 3,5 м",
+      "desc_lt": "Didesnė krovinių dėžė. Atidaromi priekinis ir galinis bortai.",
+      "desc_ru": "Кузов побольше. Передний и задний борта открываются.",
+      "specs": [
+        { "k_lt": "Krovinių dėžė", "k_ru": "Кузов", "v": "3,50 × 1,85 m" },
+        { "k_lt": "Bortų aukštis", "k_ru": "Высота бортов", "v": "0,42 m" },
+        { "k_lt": "Bendra masė", "k_ru": "Полная масса", "v": "750 kg" },
+        { "k_lt": "Kategorija", "k_ru": "Категория", "v": "B" }
+      ],
+      "unit": "day",
+      "tiers": [
+        { "from": 1, "price_eur": 20 }
+      ],
+      "available": true
+    },
+    {
+      "name_lt": "6 metrų priekaba",
+      "name_ru": "Прицеп 6 м",
+      "desc_lt": "Ilgiems kroviniams. Dvi ašys.",
+      "desc_ru": "Для длинных грузов. Две оси.",
+      "specs": [
+        { "k_lt": "Kėbulas", "k_ru": "Кузов", "v": "6,06 × 1,22 × 0,40 m" },
+        { "k_lt": "Ašys", "k_ru": "Оси", "v": "2" },
+        { "k_lt": "Padangos", "k_ru": "Шины", "v": "R13 155/70 M+S" }
+      ],
+      "unit": "day",
+      "tiers": [
+        { "from": 1, "price_eur": 25 }
+      ],
+      "available": true
+    },
+    {
+      "name_lt": "Tralas",
+      "name_ru": "Автовоз (трал)",
+      "desc_lt": "Automobiliui pervežti. Reikalinga BE kategorija.",
+      "desc_ru": "Для перевозки автомобиля. Нужна категория BE.",
+      "specs": [
+        { "k_lt": "Bendra masė", "k_ru": "Полная масса", "v": "2,7 t" },
+        { "k_lt": "Įranga", "k_ru": "Оснащение", "v": "rampa, rankinė gervė, atsarginis ratas" },
+        { "k_lt": "Grindys", "k_ru": "Пол", "v": "drėgmei atspari fanera" },
+        { "k_lt": "Kategorija", "k_ru": "Категория", "v": "BE" }
+      ],
+      "unit": "day",
+      "tiers": [
+        { "from": 1, "price_eur": 25 }
       ],
       "available": true
     }
