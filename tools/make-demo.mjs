@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // =====================================================================
-// Генератор демо: node tools/make-demo.mjs <data.json>
+// Генератор демо: node tools/make-demo.mjs <data.json> [--path <папка>] [--force]
 // Результат: demos/<slug>-<6 случайных символов>/index.html — ОДИН файл
 // (CSS, JS и данные внутри; шрифты — ссылкой на /fonts/).
+// --path tolema  → короткий адрес: /tolema/index.html в корне сайта.
+// --force        → разрешить перезаписать существующую папку демо (только демо).
 // Supabase не используется. Кнопки отправки отключены (правило демо).
 // =====================================================================
 import fs from 'node:fs';
@@ -13,8 +15,25 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const die = (msg) => { console.error('Ошибка: ' + msg); process.exit(1); };
 
-const file = process.argv[2];
+const SITE = 'https://uzklausa.dengo-ai.lt';
+const RESERVED = ['app', 'fonts', 'kabinetas', 'pavyzdys', 'demo', 'demos', 'tools', 'supabase', 'reference', 'node_modules', 'design-system'];
+const args = process.argv.slice(2);
+let file = null, outPath = null, force = false;
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (a === '--force') force = true;
+  else if (a === '--path') { outPath = args[++i]; if (!outPath || outPath.startsWith('--')) die('после --path укажите имя папки, например: --path tolema'); }
+  else if (a.startsWith('--path=')) outPath = a.slice(7);
+  else if (a.startsWith('--')) die('неизвестный параметр ' + a + ' (есть только --path и --force)');
+  else if (!file) file = a;
+  else die('лишний аргумент: ' + a);
+}
 if (!file) die('укажите файл с данными, например: node tools/make-demo.mjs demo/example-data.json');
+if (outPath != null) {
+  outPath = outPath.trim().replace(/^\/+|\/+$/g, '');
+  if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(outPath)) die('--path — одна папка: a-z, 0-9 и «-», до 40 символов (например: tolema)');
+  if (RESERVED.includes(outPath)) die(`--path ${outPath} — это имя занято сайтом. Нельзя: ${RESERVED.join(', ')}`);
+}
 let raw;
 try { raw = JSON.parse(fs.readFileSync(path.resolve(file), 'utf8')); }
 catch (e) { die('не удалось прочитать JSON (' + e.message + ')'); }
@@ -51,8 +70,12 @@ const business = {
   hours: str(b.hours, 200, 'business.hours'), address: str(b.address, 300, 'business.address'),
   seller_name: str(b.seller_name, 200, 'business.seller_name'), seller_address: str(b.seller_address, 300, 'business.seller_address'),
   lang_default: b.lang_default === 'ru' ? 'ru' : 'lt', hero,
-  round_eur: b.round_eur === true
+  round_eur: b.round_eur === true,
+  languages: b.languages === undefined ? ['lt', 'ru'] : b.languages
 };
+if (b.languages !== undefined && !(Array.isArray(b.languages) && b.languages.length && b.languages.every(x => x === 'lt' || x === 'ru')))
+  die('business.languages — список языков: ["lt"], ["ru"] или ["lt", "ru"]');
+if (business.languages.length === 1) business.lang_default = business.languages[0];
 if (b.round_eur !== undefined && typeof b.round_eur !== 'boolean') die('business.round_eur — true или false (без кавычек)');
 if (!Array.isArray(raw.items) || !raw.items.length) die('нужен хотя бы один элемент в "items"');
 if (raw.items.length > 60) die('слишком много позиций (максимум 60)');
@@ -99,15 +122,31 @@ const swap = (from, to) => {
 const csp = `default-src 'none'; script-src ${sha(js)}; style-src 'self' ${sha(css)}; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'`;
 html = html.replace(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/, () => `<meta http-equiv="Content-Security-Policy" content="${csp}">`);
 swap('<title>Pavyzdys</title>', `<title>${esc(business.name)} · pavyzdys</title>`);
-swap('<link rel="stylesheet" href="../fonts/fonts.css">', '<link rel="stylesheet" href="../../fonts/fonts.css">');
+// путь к шрифтам — относительно глубины папки: /tolema/ → ../fonts, /demos/x/ → ../../fonts
+const depth = outPath ? 1 : 2;
+swap('<link rel="stylesheet" href="../fonts/fonts.css">', `<link rel="stylesheet" href="${'../'.repeat(depth)}fonts/fonts.css">`);
 swap('<link rel="stylesheet" href="../app/app.css">', `<style>${css}</style>`);
 swap('<script src="../app/app.js" defer></script>', `<script>${js}</script>`);
 html = html.replace(/<script type="application\/json" id="data">[\s\S]*?<\/script>/, () => `<script type="application/json" id="data">${json}</script>`);
 
-const suffix = Array.from(crypto.randomBytes(6), x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
-const dir = path.join(ROOT, 'demos', `${slug}-${suffix}`);
+let urlPath, dir;
+if (outPath) {
+  urlPath = outPath + '/';
+  dir = path.join(ROOT, outPath);
+  if (fs.existsSync(dir)) {
+    if (!force) die(`папка ${outPath}/ уже существует. Чтобы перезаписать демо, добавьте --force`);
+    const old = path.join(dir, 'index.html');
+    const isDemo = fs.existsSync(old) && fs.readFileSync(old, 'utf8').includes('data-mode="demo"');
+    if (!isDemo || fs.readdirSync(dir).some(f => f !== 'index.html'))
+      die(`папка ${outPath}/ — не демо (или в ней есть другие файлы). Её не перезаписываю даже с --force`);
+  }
+} else {
+  const suffix = Array.from(crypto.randomBytes(6), x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+  urlPath = `demos/${slug}-${suffix}/`;
+  dir = path.join(ROOT, 'demos', `${slug}-${suffix}`);
+}
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, 'index.html'), html);
 const rel = path.relative(ROOT, path.join(dir, 'index.html')).split(path.sep).join('/');
 console.log('Готово: ' + rel);
-console.log('Ссылка после публикации: https://che-za.github.io/dengo-uzklausa/demos/' + `${slug}-${suffix}/`);
+console.log('Ссылка после публикации: ' + SITE + '/' + urlPath);

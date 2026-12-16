@@ -349,6 +349,11 @@ const store = {
 /* ---------------------------------------------------------------------
    Нормализация данных (одинаково для базы и демо)
    --------------------------------------------------------------------- */
+/* языки страницы: ['lt'], ['ru'] или ['lt','ru'] (по умолчанию оба) */
+function langList(v) {
+  const l = Array.isArray(v) ? ['lt', 'ru'].filter(x => v.includes(x)) : [];
+  return l.length ? l : ['lt', 'ru'];
+}
 function normalize(raw, demo) {
   const b = raw.business || {};
   const items = (raw.items || []).map((it, i) => ({
@@ -366,7 +371,8 @@ function normalize(raw, demo) {
     price_cents: Math.round(+x.price_cents || 0), per: x.per === 'unit' ? 'unit' : 'order' }));
   const delivery = (raw.delivery || []).map((x, i) => ({ id: String(x.id || 'd' + i), name_lt: x.name_lt || '', name_ru: x.name_ru || '',
     price_cents: Math.round(+x.price_cents || 0) }));
-  return { business: Object.assign({ hero: {} }, b, { hero: b.hero && typeof b.hero === 'object' ? b.hero : {}, round_eur: b.round_eur === true }), items, extras, delivery };
+  return { business: Object.assign({ hero: {} }, b, { hero: b.hero && typeof b.hero === 'object' ? b.hero : {}, round_eur: b.round_eur === true,
+    languages: langList(b.languages) }), items, extras, delivery };
 }
 
 /* ---------------------------------------------------------------------
@@ -447,9 +453,10 @@ function startStore(mount) {
   function renderHead() {
     const b = data ? data.business : {};
     $.head.textContent = '';
-    const langs = h('div', { class: 'langs', role: 'group', 'aria-label': L().lang },
+    // переключатель языка — только если у компании больше одного языка (и данные уже загружены)
+    const langs = data && data.business.languages.length > 1 ? h('div', { class: 'langs', role: 'group', 'aria-label': L().lang },
       ['lt', 'ru'].map(x => h('button', { type: 'button', class: 'lang', 'aria-pressed': String(lang === x), lang: x,
-        onclick: () => setLang(x), text: x.toUpperCase() })));
+        onclick: () => setLang(x), text: x.toUpperCase() }))) : null;
     const n = data ? cart.lines.length : 0;
     $.cartBtn = h('button', { type: 'button', class: 'cart-btn', onclick: openCart, disabled: !data, svg: ICON.cart },
       h('span', { text: L().cart + ' (' + n + ')' }));
@@ -798,7 +805,8 @@ function startStore(mount) {
       data = normalize(raw, DEMO);
       KEY = (DEMO ? 'dengo-demo:' : 'dengo:') + (data.business.slug || slug || 'x') + ':';
       const sl = store.get(KEY + 'lang');
-      lang = sl === 'ru' || sl === 'lt' ? sl : (data.business.lang_default === 'ru' ? 'ru' : 'lt');
+      const lg = data.business.languages;
+      lang = lg.length === 1 ? lg[0] : sl === 'ru' || sl === 'lt' ? sl : (data.business.lang_default === 'ru' ? 'ru' : 'lt');
       document.documentElement.lang = lang;
       cart = loadCart();
       renderAll();

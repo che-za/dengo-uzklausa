@@ -22,4 +22,4 @@ html = html.replace('data-business="pavyzdys"', `data-business="${slug}"`)
 fs.mkdirSync(dir);
 fs.writeFileSync(path.join(dir, 'index.html'), html);
 console.log('Готово: ' + slug + '/index.html');
-console.log('После публикации: https://che-za.github.io/dengo-uzklausa/' + slug + '/');
+console.log('После публикации: https://uzklausa.dengo-ai.lt/' + slug + '/');

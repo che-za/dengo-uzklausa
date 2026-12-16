@@ -7,6 +7,7 @@
     "seller_name": "MB Tolema",
     "seller_address": "Pasienio g. 15, Aisėnų k., Klaipėdos r.",
     "lang_default": "lt",
+    "languages": ["lt"],
     "round_eur": true,
     "accent": "#C2410C",
     "hero": {
