@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /demos/
+Disallow: /kabinetas/
+Disallow: /dengo-uzklausa/demos/
+Disallow: /dengo-uzklausa/kabinetas/

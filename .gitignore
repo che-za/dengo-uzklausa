@@ -1,0 +1,10 @@
+.env
+.env.*
+.claude/
+node_modules/
+.mcp.json
+reference/
+design-system/
+*.log
+.DS_Store
+Thumbs.db
