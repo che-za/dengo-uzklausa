@@ -112,10 +112,12 @@ eq('xss text kept', mx.includes('• <b>test</b> & "x" — 1 para'), true);
 eq('photo path ok', C.PHOTO_RE.test('uzklausa-photos/0f3c3a37-1111-2222-3333-444455556666/abc_1.jpg'), true);
 eq('photo path bad', ['https://evil.lt/x.jpg', 'uzklausa-photos/../x.jpg', 'uzklausa-photos/0f3c3a37-1111-2222-3333-444455556666/a.svg'].some(p => C.PHOTO_RE.test(p)), false);
 
-// 6) round_eur: демо MMA (demo/mma-priekabos.json), цены в центах как после make-demo
-import fs from 'node:fs';
-const mmaRaw = JSON.parse(fs.readFileSync(new URL('../demo/mma-priekabos.json', import.meta.url), 'utf8'));
-const mmaItems = mmaRaw.items.map((it, i) => Object.assign({}, it, { id: 'm' + i, tiers: it.tiers.map(t => ({ from: t.from, price_cents: Math.round(t.price_eur * 100) })) }));
+// 6) round_eur: ступени «неделя — 90 €, месяц — 210 €» (цены в центах, как после make-demo)
+const mmaRaw = { business: { slug: 'apvalinimas', name: 'Testas', round_eur: true } };
+const mmaItems = [
+  { id: 'm0', name_lt: 'Atvira priekaba', name_ru: 'Открытый прицеп', unit: 'day', tiers: [{ from: 1, price_cents: 1500 }, { from: 7, price_cents: 1286 }, { from: 30, price_cents: 700 }] },
+  { id: 'm1', name_lt: 'Priekaba su tentu', name_ru: 'Прицеп с тентом', unit: 'day', tiers: [{ from: 1, price_cents: 2500 }, { from: 7, price_cents: 1429 }, { from: 30, price_cents: 833 }] }
+];
 const mma = C.normalize({ business: mmaRaw.business, items: mmaItems,
   extras: [{ id: 'e1', name_lt: 'Diržai', price_cents: 333, per: 'order' }, { id: 'e2', name_lt: 'Tentas', price_cents: 117, per: 'unit' }],
   delivery: [{ id: 'dl', name_lt: 'Pristatymas', price_cents: 1255 }] });
